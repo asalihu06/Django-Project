@@ -1,0 +1,60 @@
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: all 0.3s ease;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      padding: 1rem;
+      background-color: var(--nav-color);
+    }
+
+    a {
+      color: var(--link-color);
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    a:hover {
+      color: var(--hover-color);
+    }
+
+    .featured {
+      background-color: var(--featured-bg);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding: 2rem;
+      background-color: var(--footer-color);
+      color: #fff;
+    }
+
+    /* Add your CSS variables for themes */
+    :root {
+      --bg-color: #f8f9fa;
+      --text-color: #212529;
+      --nav-color: #ffffff;
+      --link-color: #007bff;
+      --hover-color: #0056b3;
+      --featured-bg: #e9ecef;
+      --footer-color: #343a40;
+    }
+
+    [data-theme='dark'] {
+      --bg-color: #121212;
+      --text-color: #f1f1f1;
+      --nav-color: #1e1e1e;
+      --link-color: #0dcaf0;
+      --hover-color: #05a4c0;
+      --featured-bg: #222;
+      --footer-color: #000;
+    }
+  

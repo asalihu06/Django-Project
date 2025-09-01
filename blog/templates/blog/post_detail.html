@@ -1,0 +1,146 @@
+
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+      <!-- Post Header -->
+      <div class="card mb-4">
+        {% if post.image %}
+        <div class="position-relative">
+          <img src="{{ post.image.url }}" alt="{{ post.title }}" class="card-img-top" style="height: 300px; object-fit: cover;">
+          <div class="position-absolute top-0 end-0 p-3">
+            {% if post.category %}
+            <span class="badge bg-primary fs-6">
+              <i class="bi bi-tag"></i> {{ post.category.name }}
+            </span>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+        
+        <div class="card-body">
+          <h1 class="post-title mb-3">{{ post.title }}</h1>
+          
+          {% if not post.image and post.category %}
+          <div class="mb-3">
+            <span class="badge bg-primary">
+              <i class="bi bi-tag"></i> {{ post.category.name }}
+            </span>
+          </div>
+          {% endif %}
+          
+          <div class="post-meta mb-4">
+            {% if post.author %}
+            <span>
+              <i class="bi bi-person-circle"></i>
+              <strong>{{ post.author.get_full_name|default:post.author.email }}</strong>
+            </span>
+            {% endif %}
+            <span>
+              <i class="bi bi-calendar3"></i>
+              {{ post.created_at|date:"F j, Y \a\t g:i A" }}
+            </span>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="d-flex gap-2 mb-4 flex-wrap">
+            {% if user.is_authenticated and user == post.author or user.is_staff %}
+            <a href="{% url 'post_edit' post.pk %}" class="btn-outline-custom">
+              <i class="bi bi-pencil"></i> Edit Post
+            </a>
+            <a href="{% url 'post_delete' post.pk %}" class="btn btn-outline-danger">
+              <i class="bi bi-trash"></i> Delete Post
+            </a>
+            {% endif %}
+            <a href="{% url 'post_list' %}" class="btn-outline-custom">
+              <i class="bi bi-arrow-left"></i> Back to Posts
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Post Content -->
+      <div class="card">
+        <div class="card-body">
+          <div class="post-content-detail" style="font-size: 1.1rem; line-height: 1.8; white-space: pre-line;">
+            {{ post.content }}
+          </div>
+        </div>
+      </div>
+      
+      <!-- Related Posts Section -->
+      {% if related_posts %}
+      <div class="card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-journals"></i> Related Posts
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for related_post in related_posts %}
+            <div class="col-md-6">
+              <div class="d-flex">
+                {% if related_post.image %}
+                <img src="{{ related_post.image.url }}" alt="{{ related_post.title }}" 
+                     class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                {% else %}
+                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                     style="width: 60px; height: 60px; min-width: 60px;">
+                  <i class="bi bi-file-text text-muted"></i>
+                </div>
+                {% endif %}
+                <div class="flex-grow-1">
+                  <h6 class="mb-1">
+                    <a href="{% url 'post_detail' related_post.pk %}" class="text-decoration-none">
+                      {{ related_post.title|truncatechars:50 }}
+                    </a>
+                  </h6>
+                  <small class="text-muted">{{ related_post.created_at|date:"M j" }}</small>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+.post-content-detail {
+  color: #333;
+}
+
+[data-theme="dark"] .post-content-detail {
+  color: var(--dark-text);
+}
+
+.card-img-top {
+  border-radius: 12px 12px 0 0;
+}
+
+.btn-outline-danger {
+  background: transparent;
+  border: 2px solid #dc3545;
+  color: #dc3545;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-outline-danger:hover {
+  background: #dc3545;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+</style>
+{% endblock %}

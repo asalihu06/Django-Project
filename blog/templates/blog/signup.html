@@ -1,0 +1,121 @@
+
+
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card">
+        <div class="card-header bg-primary text-white text-center">
+          <h4 class="mb-0">
+            <i class="bi bi-person-plus"></i> Join Our Community
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+          
+          <form method="post" id="signupForm">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+              <label for="id_email" class="form-label">
+                <i class="bi bi-envelope"></i> Email Address
+              </label>
+              {{ form.email }}
+              {% if form.email.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.email.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="id_first_name" class="form-label">
+                  <i class="bi bi-person"></i> First Name
+                </label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                  <div class="invalid-feedback d-block">
+                    {{ form.first_name.errors.0 }}
+                  </div>
+                {% endif %}
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="id_last_name" class="form-label">
+                  <i class="bi bi-person-fill"></i> Last Name
+                </label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                  <div class="invalid-feedback d-block">
+                    {{ form.last_name.errors.0 }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="id_password1" class="form-label">
+                <i class="bi bi-lock"></i> Password
+              </label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.password1.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+            
+            <div class="mb-4">
+              <label for="id_password2" class="form-label">
+                <i class="bi bi-lock-fill"></i> Confirm Password
+              </label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.password2.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+            
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn-custom">
+                <i class="bi bi-person-plus"></i> Create Account
+              </button>
+            </div>
+          </form>
+          
+          <div class="text-center mt-3">
+            <p class="text-muted">Already have an account?</p>
+            <a href="{% url 'login' %}" class="btn-outline-custom">
+              <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('signupForm');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const originalText = submitBtn.innerHTML;
+  
+  form.addEventListener('submit', function() {
+    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Creating Account...';
+    submitBtn.disabled = true;
+  });
+});
+</script>
+{% endblock %}

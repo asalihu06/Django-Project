@@ -1,0 +1,40 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="text-center py-5">
+        <div class="mb-4">
+          <i class="bi bi-journal-plus" style="font-size: 4rem; color: var(--primary);"></i>
+        </div>
+        <h2 class="mb-3">Create New Post</h2>
+        <p class="text-muted mb-4">Use our convenient modal to create your post with ease!</p>
+        <button type="button" class="btn-custom" data-bs-toggle="modal" data-bs-target="#newPostModal">
+          <i class="bi bi-plus-circle"></i> Open Post Editor
+        </button>
+        <div class="mt-3">
+          <a href="{% url 'post_list' %}" class="btn-outline-custom">
+            <i class="bi bi-arrow-left"></i> Back to Posts
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Auto-open modal when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = new bootstrap.Modal(document.getElementById('newPostModal'));
+  modal.show();
+  
+  // Redirect to post list if modal is closed without creating a post
+  document.getElementById('newPostModal').addEventListener('hidden.bs.modal', function() {
+    if (window.location.pathname === '{% url "post_create" %}') {
+      window.location.href = '{% url "post_list" %}';
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,360 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+  {% if user.is_authenticated %}
+    <h1>Welcome back, {{ user.get_full_name|default:user.first_name|default:"Writer" }}!</h1>
+    <p>Ready to share your next amazing story with the world?</p>
+    <button type="button" class="btn-custom" data-bs-toggle="modal" data-bs-target="#newPostModal">
+      <i class="bi bi-pen"></i> Start Writing
+    </button>
+  {% else %}
+    <h1>Welcome to Simple Blog</h1>
+    <p>Your space to write, share, and inspire. Join our community today!</p>
+    <div class="d-flex gap-3 justify-content-center">
+      <a href="{% url 'signup' %}" class="btn-custom1">
+        <i class="bi bi-person-plus"></i> Join Now
+      </a>
+      <a href="{% url 'login' %}" class="btn-outline-custom" style="color: white; border-color: white;">
+        <i class="bi bi-box-arrow-in-right"></i> Sign In
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Stats Section -->
+<div class="container my-5">
+  <div class="row text-center">
+    <div class="col-md-4 mb-4">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="bi bi-journal-richtext"></i>
+        </div>
+        <h3 class="stat-number">{{ total_posts }}</h3>
+        <p class="stat-label">Published Posts</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="bi bi-tags"></i>
+        </div>
+        <h3 class="stat-number">{{ total_categories }}</h3>
+        <p class="stat-label">Categories</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="bi bi-people"></i>
+        </div>
+        <h3 class="stat-number">∞</h3>
+        <p class="stat-label">Stories to Tell</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Featured Posts Section -->
+{% if recent_posts %}
+<div class="featured-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 text-center mb-5">
+        <h2 class="section-title">Latest Stories</h2>
+        <p class="section-subtitle">Discover amazing stories from our community</p>
+      </div>
+    </div>
+    
+    <div class="row g-4">
+      {% for post in recent_posts %}
+        <div class="col-lg-4 col-md-6">
+          <div class="featured-post-card">
+            {% if post.image %}
+              <div class="featured-post-image">
+                <img src="{{ post.image.url }}" alt="{{ post.title }}">
+                {% if post.category %}
+                  <div class="category-badge">{{ post.category.name }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+            
+            <div class="featured-post-content">
+              <h4 class="featured-post-title">{{ post.title }}</h4>
+              <p class="featured-post-excerpt">{{ post.content|truncatewords:15 }}</p>
+              
+              <div class="featured-post-meta">
+                <span class="author">
+                  <i class="bi bi-person-circle"></i>
+                  {{ post.author.get_full_name|default:post.author.email|default:"Anonymous" }}
+                </span>
+                <span class="date">
+                  <i class="bi bi-calendar3"></i>
+                  {{ post.created_at|date:"M j" }}
+                </span>
+              </div>
+              
+              <a href="{% url 'post_detail' post.pk %}" class="featured-read-more">
+                Read Full Story <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    
+    <div class="text-center mt-5">
+      <a href="{% url 'post_list' %}" class="btn-custom">
+        <i class="bi bi-journal-text"></i> View All Posts
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Call to Action Section -->
+<div class="cta-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <h2 class="cta-title">Ready to Share Your Story?</h2>
+        <p class="cta-subtitle">
+          Join thousands of writers who are already sharing their thoughts, experiences, and creativity with the world.
+        </p>
+        
+        {% if user.is_authenticated %}
+          <button type="button" class="btn-custom btn-lg" data-bs-toggle="modal" data-bs-target="#newPostModal">
+            <i class="bi bi-pen"></i> Write Your First Post
+          </button>
+        {% else %}
+          <div class="d-flex gap-3 justify-content-center">
+            <a href="{% url 'signup' %}" class="btn-custom btn-lg">
+              <i class="bi bi-person-plus"></i> Get Started
+            </a>
+            <a href="{% url 'post_list' %}" class="btn-outline-custom btn-lg">
+              <i class="bi bi-eye"></i> Browse Posts
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Additional Styles -->
+<style>
+.hero {
+  background: linear-gradient(135deg, var(--primary) 0%, #151a5f 100%);
+  color: var(--light-text);
+  text-align: center;
+  padding: 4rem 1rem;
+  margin-bottom: 0;
+}
+.btn-custom1 {
+    border: none;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+    background: #151a5f;
+  }
+
+  .btn-custom1:hover {
+    background: #151a5f;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(26, 31, 113, 0.3);
+    color: white;
+  }
+
+.stat-card {
+  background: white;
+  padding: 2rem 1.5rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.stat-icon {
+  font-size: 3rem;
+  color: var(--primary);
+  margin-bottom: 1rem;
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+.stat-label {
+  color: #666;
+  font-weight: 500;
+  margin-bottom: 0;
+}
+
+.featured-section {
+  background: #f8f9fa;
+  padding: 4rem 0;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+  font-size: 1.2rem;
+  color: #666;
+}
+
+.featured-post-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  height: 100%;
+}
+
+.featured-post-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.featured-post-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.featured-post-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.featured-post-card:hover .featured-post-image img {
+  transform: scale(1.05);
+}
+
+.category-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: var(--primary);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.featured-post-content {
+  padding: 1.5rem;
+}
+
+.featured-post-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 1rem;
+  line-height: 1.3;
+}
+
+.featured-post-excerpt {
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.featured-post-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 1.5rem;
+}
+
+.featured-read-more {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.featured-read-more:hover {
+  color: #151a5f;
+}
+
+.cta-section {
+  background: linear-gradient(135deg, var(--primary) 0%, #151a5f 100%);
+  color: var(--light-text);
+  padding: 4rem 0;
+  text-align: center;
+}
+
+.cta-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.cta-subtitle {
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+  opacity: 0.9;
+}
+
+.btn-lg {
+  padding: 12px 32px;
+  font-size: 1.1rem;
+  background-color: #151a5f;
+}
+
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .featured-post-card {
+  background: #2a2a2a;
+  color: var(--dark-text);
+}
+
+[data-theme="dark"] .featured-section {
+  background: #1a1a1a;
+}
+
+[data-theme="dark"] .stat-label,
+[data-theme="dark"] .featured-post-excerpt {
+  color: #aaa;
+}
+
+@media (max-width: 768px) {
+  .hero h1 {
+    font-size: 2rem;
+  }
+  
+  .section-title {
+    font-size: 2rem;
+  }
+  
+  .cta-title {
+    font-size: 2rem;
+  }
+  
+  .stat-card {
+    margin-bottom: 1rem;
+  }
+}
+</style>
+{% endblock %}
